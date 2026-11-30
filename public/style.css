@@ -1,0 +1,259 @@
+:root {
+    --bg: #f5f6f8;
+    --surface: #ffffff;
+    --text: #1d2330;
+    --muted: #616a7a;
+    --border: #dde1e7;
+    --accent: #2f6fde;
+    --accent-hover: #2459b8;
+    --error: #c0392b;
+    --success: #1e8a4c;
+    --stale-bg: #fff6e0;
+    --stale-text: #7a5300;
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #14171c;
+        --surface: #1d2128;
+        --text: #e6e9ee;
+        --muted: #9aa3b2;
+        --border: #2e343e;
+        --accent: #5b92f0;
+        --accent-hover: #7aa7f3;
+        --error: #f07468;
+        --success: #5cc98a;
+        --stale-bg: #3a2f14;
+        --stale-text: #f0cf7a;
+    }
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 16px 64px;
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+}
+
+.subtitle {
+    margin: 4px 0 24px;
+    color: var(--muted);
+}
+
+/* ---------- Add form ---------- */
+
+.add-form {
+    display: flex;
+    gap: 8px;
+}
+
+.add-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.add-form input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.add-form button {
+    padding: 10px 20px;
+    font: inherit;
+    font-weight: 600;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.add-form button:hover:not(:disabled) {
+    background: var(--accent-hover);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.message {
+    min-height: 1.5em;
+    margin: 8px 0 16px;
+    font-size: 0.9rem;
+}
+
+.message.error,
+.list-status.error,
+.weather-status.error {
+    color: var(--error);
+}
+
+.message.success {
+    color: var(--success);
+}
+
+.list-status {
+    color: var(--muted);
+}
+
+/* ---------- Empty state ---------- */
+
+.empty-state {
+    padding: 32px 16px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+}
+
+.empty-state p {
+    margin: 0;
+}
+
+.empty-state .empty-title {
+    margin-bottom: 4px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* ---------- Location cards ---------- */
+
+.location-list {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.card {
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.city {
+    margin: 0;
+    font-size: 1.15rem;
+    overflow-wrap: anywhere;
+}
+
+.country {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.remove-button {
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.remove-button:hover:not(:disabled) {
+    color: var(--error);
+    border-color: var(--error);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 12px 0 0;
+}
+
+.stat dt {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.stat dd {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.weather-status {
+    margin: 12px 0 0;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.weather-status.stale {
+    padding: 6px 10px;
+    color: var(--stale-text);
+    background: var(--stale-bg);
+    border-radius: 6px;
+}
+
+.link-button {
+    padding: 0;
+    font: inherit;
+    color: var(--accent);
+    background: none;
+    border: none;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+    .add-form {
+        flex-direction: column;
+    }
+
+    .stat dd {
+        font-size: 1.05rem;
+    }
+}

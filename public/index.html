@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Weather Watchlist</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <main class="container">
+        <header class="page-header">
+            <h1>Weather Watchlist</h1>
+            <p class="subtitle">Current conditions for the cities you care about.</p>
+        </header>
+
+        <form id="add-form" class="add-form">
+            <label for="city-input" class="visually-hidden">City name</label>
+            <input id="city-input" name="name" type="text" placeholder="Add a city, e.g. Lisbon"
+                   maxlength="100" autocomplete="off" required>
+            <button id="add-button" type="submit">Add</button>
+        </form>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+
+        <p id="list-status" class="list-status">Loading watchlist…</p>
+
+        <div id="empty-state" class="empty-state" hidden>
+            <p class="empty-title">Your watchlist is empty</p>
+            <p>Add a city above to see its current temperature, humidity and wind speed.</p>
+        </div>
+
+        <ul id="location-list" class="location-list"></ul>
+    </main>
+</body>
+</html>
