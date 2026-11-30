@@ -84,7 +84,7 @@ async function getWeather(location) {
 
     try {
         const data = await fetchCurrentWeather(location.latitude, location.longitude);
-        const entry = { data, fetchedAt: now };
+        const entry = { data, fetchedAt: Date.now() };
         cache.set(location.id, entry);
         return formatResult(location, entry, { cached: false, stale: false });
     } catch (err) {
