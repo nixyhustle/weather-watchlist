@@ -5,8 +5,7 @@ const crypto = require('crypto');
 const DATA_FILE = path.join(__dirname, 'locations.json');
 const TEMP_FILE = DATA_FILE + '.tmp';
 
-// Every operation that touches the file is chained onto this promise,
-// so only one read-modify-write runs at a time.
+// Serialize read-modify-write operations to prevent lost updates.
 let queue = Promise.resolve();
 
 function enqueue(task) {
@@ -36,7 +35,7 @@ async function writeLocations(locations) {
 }
 
 function getLocations() {
-    return enqueue(() => readLocations());
+    return readLocations();
 }
 
 function addLocation({ name, latitude, longitude }) {
