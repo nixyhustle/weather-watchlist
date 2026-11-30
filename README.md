@@ -43,13 +43,13 @@ weather.js     All Open-Meteo calls: geocoding, current weather, in-memory cache
 
 ## API
 
-All responses are JSON. Errors have the shape `{ "error": "message" }`.
+Responses are JSON, except a successful `DELETE`, which returns `204 No Content` with an empty body. Errors have the shape `{ "error": "message" }`.
 
 | Method & path | Body | Success | Errors |
 |---|---|---|---|
 | `GET /api/locations` | — | `200` array of locations | `500` |
 | `POST /api/locations` | `{ "name": "Berlin" }` | `201` new location | `400` invalid name or JSON · `404` no geocoding match · `409` already saved (also returns `location`) · `502`/`504` geocoding failed |
-| `DELETE /api/locations/:id` | — | `204` | `404` unknown ID |
+| `DELETE /api/locations/:id` | — | `204`, no body | `404` unknown ID |
 | `GET /api/locations/:id/weather` | — | `200` weather | `404` unknown ID · `502`/`504` weather fetch failed and nothing cached |
 
 `name` must be a non-empty string of at most 100 characters (it is trimmed).
@@ -77,8 +77,11 @@ Example:
 ```bash
 curl -X POST localhost:3000/api/locations -H 'Content-Type: application/json' -d '{"name":"Berlin"}'
 curl localhost:3000/api/locations
-curl localhost:3000/api/locations/<id>/weather
-curl -X DELETE localhost:3000/api/locations/<id>
+
+# Set ID to an "id" value from the list above, then:
+ID="paste-an-id-here"
+curl "localhost:3000/api/locations/$ID/weather"
+curl -i -X DELETE "localhost:3000/api/locations/$ID"   # -i shows the 204 status; the body is empty
 ```
 
 ## Storage behavior
