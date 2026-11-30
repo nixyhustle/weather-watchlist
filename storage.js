@@ -38,13 +38,25 @@ function getLocations() {
     return readLocations();
 }
 
-function addLocation({ name, latitude, longitude }) {
+async function getLocationById(id) {
+    const locations = await readLocations();
+    return locations.find((location) => location.id === id) || null;
+}
+
+// Adds a geocoded place unless one with the same providerId is already saved.
+// Resolves to { location, created }. The duplicate check runs inside the queue
+// so two simultaneous requests for the same city cannot both be added.
+function addLocation({ providerId, name, country, latitude, longitude }) {
     return enqueue(async () => {
         const locations = await readLocations();
-        const location = { id: crypto.randomUUID(), name, latitude, longitude };
+        const existing = locations.find((location) => location.providerId === providerId);
+        if (existing) {
+            return { location: existing, created: false };
+        }
+        const location = { id: crypto.randomUUID(), providerId, name, country, latitude, longitude };
         locations.push(location);
         await writeLocations(locations);
-        return location;
+        return { location, created: true };
     });
 }
 
@@ -61,4 +73,4 @@ function deleteLocation(id) {
     });
 }
 
-module.exports = { getLocations, addLocation, deleteLocation };
+module.exports = { getLocations, getLocationById, addLocation, deleteLocation };

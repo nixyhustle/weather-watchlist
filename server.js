@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const storage = require('./storage');
+const weather = require('./weather');
 
 const app = express();
 const PORT = 3000;
@@ -9,20 +10,14 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Returns an error message, or null if the body is valid.
-function validateLocation(body) {
-    const { name, latitude, longitude } = body || {};
+function validateCityName(body) {
+    const { name } = body || {};
 
     if (typeof name !== 'string' || name.trim() === '') {
         return 'name must be a non-empty string';
     }
     if (name.trim().length > 100) {
         return 'name must be at most 100 characters';
-    }
-    if (typeof latitude !== 'number' || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
-        return 'latitude must be a number between -90 and 90';
-    }
-    if (typeof longitude !== 'number' || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-        return 'longitude must be a number between -180 and 180';
     }
     return null;
 }
@@ -33,17 +28,33 @@ app.get('/api/locations', async (req, res) => {
 });
 
 app.post('/api/locations', async (req, res) => {
-    const error = validateLocation(req.body);
+    const error = validateCityName(req.body);
     if (error) {
         return res.status(400).json({ error });
     }
 
-    const location = await storage.addLocation({
-        name: req.body.name.trim(),
-        latitude: req.body.latitude,
-        longitude: req.body.longitude,
-    });
+    const cityName = req.body.name.trim();
+    // Geocode outside the queue so a slow external call doesn't block other writes.
+    const place = await weather.geocodeCity(cityName);
+    if (!place) {
+        return res.status(404).json({ error: `No city found matching "${cityName}"` });
+    }
+
+    const { location, created } = await storage.addLocation(place);
+    if (!created) {
+        return res.status(409).json({ error: `${location.name} is already in the watchlist`, location });
+    }
     res.status(201).json(location);
+});
+
+app.get('/api/locations/:id/weather', async (req, res) => {
+    const location = await storage.getLocationById(req.params.id);
+    if (!location) {
+        return res.status(404).json({ error: 'Location not found' });
+    }
+
+    const report = await weather.getWeather(location);
+    res.json(report);
 });
 
 app.delete('/api/locations/:id', async (req, res) => {
@@ -59,10 +70,16 @@ app.use((err, req, res, next) => {
     if (err.type === 'entity.parse.failed') {
         return res.status(400).json({ error: 'Invalid JSON body' });
     }
+    if (err instanceof weather.ExternalServiceError) {
+        return res.status(err.status).json({ error: err.message });
+    }
     console.error(err);
     res.status(500).json({ error: 'Internal server error' });
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, (err) => {
+    if (err) {
+        throw err; // e.g. EADDRINUSE: port already taken
+    }
     console.log(`Server running at http://localhost:${PORT}`);
 });
